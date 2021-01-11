@@ -1,5 +1,5 @@
 ## Setup and Config
-### git
+### [git](https://github.com/zhanwangls/Git-Reference/wiki/Git)
 ### config
 ### help
 ### bugreport
