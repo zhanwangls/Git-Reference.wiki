@@ -61,6 +61,6 @@ gitignore
 gitmodules  
 Revisions  
 Submodules  
-Tutorial  
+[Tutorial](https://github.com/zhanwangls/Git-Reference/wiki/Tutorial)  
 Workflows  
 All guides...
