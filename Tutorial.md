@@ -155,3 +155,24 @@ $ git branch -D crazy-idea
 分支是便宜和简单的，因此这是尝试一些东西的好方法。
 
 ### 使用Git协作
+假设Alice使用Git仓库开始了一个项目在/home/alice/project目录，然后Bob，在相同的机器有一个home目录，想贡献代码。  
+Bob使用下面命令开始：
+```
+bob$ git clone /home/alice/project myrepo
+```
+这会创建一个新的myrepo目录包含Alice仓库的克隆。这份克隆与原始项目有同等资格，处理它自己的副本。  
+Bob做了些更改并且提交：
+```
+(edit files)
+bob$ git commit -a
+(repeat as necessary)
+```
+当他准备好了，他告诉Alice在/home/bob/myrepo目录从仓库中拉取改变。
+```
+alice$ cd /home/alice/project
+alice$ git pull /home/bob/myrepo master
+```
+这个命令合并改变从Bob的master分支到Alice的当前分支。如果Alice在机器上做了自己的改变，她可能需要手动修复一些冲突。  
+"pull"命令因此执行了两个操作：它从远程分支拉取了改变，然后把他们合并到了当前分支。  
+注意，通常，Alice希望她本地的改变在"pull"之前提交。如果Bob的工作与Alice做的冲突，Alice将使用她的工作树和index解决冲突，并且本地存在的改变将妨碍冲突解决程序（Git将依然执行拉取但拒绝合并--Alice将必须用一些方法除去她本地的改变并且再次拉取）。  
+Alice可以使用"fetch"命令在合并之前看Bob做了什么；
