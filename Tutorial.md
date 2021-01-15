@@ -175,4 +175,64 @@ alice$ git pull /home/bob/myrepo master
 这个命令合并改变从Bob的master分支到Alice的当前分支。如果Alice在机器上做了自己的改变，她可能需要手动修复一些冲突。  
 "pull"命令因此执行了两个操作：它从远程分支拉取了改变，然后把他们合并到了当前分支。  
 注意，通常，Alice希望她本地的改变在"pull"之前提交。如果Bob的工作与Alice做的冲突，Alice将使用她的工作树和index解决冲突，并且本地存在的改变将妨碍冲突解决程序（Git将依然执行拉取但拒绝合并--Alice将必须用一些方法除去她本地的改变并且再次拉取）。  
-Alice可以使用"fetch"命令在合并之前看Bob做了什么；
+Alice可以使用"fetch"命令在合并之前看Bob做了什么；这可以让Alice检查Bob做了什么，用一个特别的标记"FETCH_HEAD"，做了决定是否他有一些有价值的拉取，像这样：
+```
+alice$ git fetch /home/bob/myrepo master
+alice$ git log -p HEAD..FETCH_HEAD
+```
+即使Alice没有提交本地的改，这个操作也是安全的变。范围符号"HEAD..FETCH_HEAD"意思是"展示所有可从FETCH_HEAD获得的，并除去一些从HEAD获得的"。Alice已经知道了她用这个命令还没有看见的她当前情况的所有事情(HEAD)，并且查看了Bob在他的情况(FETCH_HEAD)的事情。  
+如果Alice想图形化自从他们的历史被fork之后Bob做的事情，可以使用下面的命令解决：
+```
+$ gitk HEAD..FETCH_HEAD
+```
+这使用了相同的两个逗号做范围标记，我们之前用git log看见过的。  
+Alice可能想去浏览自从他们fork了之后他们做了什么。她可以使用三个逗号代替两个逗号：
+```
+$ gitk HEAD...FETCH_HEAD
+```
+这个意思是"展示任何一个可以获取到的东西，但除了他们两个之中都可以获取到的"。  
+请注意，这个范围标记可以被用于gitk和"git log"。 
+检查了Bob做的内容之后，如果没有紧急的东西，Alice可以决定继续工作，在不从Bob那拉取的情况下。如果Bob的历史确实有一些Alice马上需要的，Alice可以选择先贮藏她正在做的工作，做一个"拉取"，然后最后应用正在工作的贮藏在历史的头部。  
+当你正工作在一个小的紧密结合的团队中，在同一个仓库一遍遍的互相影响是正常的。通过定义远程仓库简写，你可以使它更简单。
+```
+alice$ git remote add bob /home/bob/myrepo
+```
+使用这个命令，Alice可以单独执行"拉取"操作的第一部分，使用git fetch命令，而不合并他们到你自己的分支，使用
+```
+alice$ git fetch bob
+```
+不像普通写法，当Alice用git remote使用远程仓库简写从Bob拉取时，拉取下来的内容将会被存储在一个远程跟踪分支，在这个例子中是bob/master。因此这之后
+```
+alice$ git log -p master..bob/master
+```
+展示一个，自从他从Alice的master分支拉了分支之后，Bob做的所有改变的列表。  
+当检查完这些改变之后，Alice可以将改变合并到他的master分支
+```
+alice$ git merge bob/master
+```
+这个merge命令也可以通过从她自己的远程跟踪分支拉取来做，像这样
+```
+alice$ git pull . remotes/bob/master
+```
+注意，"git pull"总是合并到当前分支，不管命令行还提供了其他什么东西。  
+然后，Bob可以使用Alice最后的改变更新他的仓库
+```
+bob$ git pull
+```
+注意，他不需要提供Alice仓库的地址。当Bob克隆了Alice的仓库，Git就存储了她的地址在仓库的配置中，并且这个地址在拉取时被使用
+```
+bob$ git config --get remote.origin.url
+/home/alice/project
+```
+(完整的配置是在git clone时创建的，使用`git config -l`看见，并且git-config[1] //TODO 的帮助页解释了每个选项的意思)  
+Git也保存了Alice的master分支的原始备份，名字叫"origin/master"。
+```
+bob$ git branch -r
+  origin/master
+```
+如果Bob后面决定在另一个不同的主机上工作，他一样可以执行克隆和拉取命令，使用ssh协议
+```
+bob$ git clone alice.org:/home/alice/project myrepo
+```
+作为一种选择，Git有原生的协议，或者使用http；查看git-pull[1] //TODO 获取详情。  
+Git也可以被用在CSV之类的模式下，不同的用户向一个中心化的仓库推送改变；查看git-push[1]和gitcvs-migration[7] //TODO
